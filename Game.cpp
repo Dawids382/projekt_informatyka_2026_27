@@ -3,15 +3,19 @@
 #include <algorithm>
 
 Game::Game()
-    : m_window(sf::VideoMode({static_cast<unsigned>(SZEROKOSC), static_cast<unsigned>(WYSOKOSC)}), "Arkanoid"),
-      m_paletka(SZEROKOSC / 2.f, 440.f, 100.f, 20.f, 8.f),
-      m_pilka(SZEROKOSC / 2.f, 300.f, 4.f, -4.f, 8.f) {
-    m_window.setFramerateLimit(60);
+    : m_paletka(m_width / 2.f, 550.f, 100.f, 20.f, 8.f),
+      m_pilka(m_width / 2.f, 350.f, 4.f, -4.f, 8.f) {
+    initLevel();
+}
+
+void Game::initLevel() {
+    m_bloki.clear();
+    m_isGameOver = false;
 
     const int ILOSC_KOLUMN = 6;
     const int ILOSC_WIERSZY = 7;
     const float ROZMIAR_BLOKU_Y = 25.f;
-    const float ROZMIAR_BLOKU_X = (SZEROKOSC - (ILOSC_KOLUMN - 1) * 2.f) / ILOSC_KOLUMN;
+    const float ROZMIAR_BLOKU_X = (m_width - (ILOSC_KOLUMN - 1) * 2.f) / ILOSC_KOLUMN;
 
     for (int y = 0; y < ILOSC_WIERSZY; y++) {
         float posY = y * (ROZMIAR_BLOKU_Y + 2.f);
@@ -24,26 +28,17 @@ Game::Game()
     }
 }
 
-void Game::run() {
-    while (m_window.isOpen()) {
-        sf::Time dt = m_deltaClock.restart();
-        processEvents();
-        update(dt);
-        render();
-    }
-}
-
-void Game::processEvents() {
-    while (const std::optional event = m_window.pollEvent()) {
-        if (event->is<sf::Event::Closed>()) {
-            m_window.close();
-        }
-    }
+void Game::reset() {
+    m_paletka = Paletka(m_width / 2.f, 550.f, 100.f, 20.f, 8.f);
+    m_pilka = Pilka(m_width / 2.f, 350.f, 4.f, -4.f, 8.f);
+    initLevel();
 }
 
 void Game::update(sf::Time dt) {
-    m_paletka.update(SZEROKOSC);
-    m_pilka.update(SZEROKOSC, WYSOKOSC);
+    if (m_isGameOver) return;
+
+    m_paletka.update(m_width);
+    m_pilka.update(m_width, m_height);
     m_pilka.collidePaddle(m_paletka);
 
     for (auto& blok : m_bloki) {
@@ -59,20 +54,16 @@ void Game::update(sf::Time dt) {
         m_bloki.end()
     );
 
-    if (m_pilka.getY() - m_pilka.getRadius() > WYSOKOSC) {
+    if (m_pilka.getY() - m_pilka.getRadius() > m_height) {
         std::cout << "MISS! KONIEC GRY\n";
-        m_window.close();
+        m_isGameOver = true;
     }
 }
 
-void Game::render() {
-    m_window.clear(sf::Color(20, 20, 30));
-
+void Game::render(sf::RenderTarget& target) const {
     for (const auto& blok : m_bloki) {
-        blok.draw(m_window);
+        blok.draw(target);
     }
-    m_paletka.draw(m_window);
-    m_pilka.draw(m_window);
-
-    m_window.display();
+    m_paletka.draw(target);
+    m_pilka.draw(target);
 }
