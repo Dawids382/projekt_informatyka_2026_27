@@ -7,20 +7,20 @@
 
 class Game {
 private:
-    const float SZEROKOSC = 640.f;
-    const float WYSOKOSC = 480.f;
+    const float m_width = 800.f;
+    const float m_height = 600.f;
 
-    sf::RenderWindow m_window;
-    sf::Clock m_deltaClock;
     Paletka m_paletka;
     Pilka m_pilka;
     std::vector<Stone> m_bloki;
+    bool m_isGameOver = false;
 
-    void processEvents();
-    void update(sf::Time dt);
-    void render();
+    void initLevel();
 
 public:
     Game();
-    void run();
+    void reset();
+    void update(sf::Time dt);
+    void render(sf::RenderTarget& target) const;
+    bool isGameOver() const { return m_isGameOver; }
 };
