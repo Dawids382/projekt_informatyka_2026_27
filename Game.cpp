@@ -1,6 +1,7 @@
 #include "Game.h"
 #include <iostream>
 #include <algorithm>
+#include <fstream>
 
 Game::Game()
     : m_paletka(m_width / 2.f, 550.f, 100.f, 20.f, 8.f),
@@ -11,11 +12,6 @@ Game::Game()
 void Game::initLevel() {
     m_bloki.clear();
     m_isGameOver = false;
-
-    const int ILOSC_KOLUMN = 6;
-    const int ILOSC_WIERSZY = 7;
-    const float ROZMIAR_BLOKU_Y = 25.f;
-    const float ROZMIAR_BLOKU_X = (m_width - (ILOSC_KOLUMN - 1) * 2.f) / ILOSC_KOLUMN;
 
     for (int y = 0; y < ILOSC_WIERSZY; y++) {
         float posY = y * (ROZMIAR_BLOKU_Y + 2.f);
@@ -31,6 +27,7 @@ void Game::initLevel() {
 void Game::reset() {
     m_paletka = Paletka(m_width / 2.f, 550.f, 100.f, 20.f, 8.f);
     m_pilka = Pilka(m_width / 2.f, 350.f, 4.f, -4.f, 8.f);
+    m_score = 0;
     initLevel();
 }
 
@@ -43,6 +40,7 @@ void Game::update(sf::Time dt) {
 
     for (auto& blok : m_bloki) {
         if (m_pilka.collideStone(blok)) {
+            m_score += 1;
             break;
         }
     }
@@ -55,7 +53,8 @@ void Game::update(sf::Time dt) {
     );
 
     if (m_pilka.getY() - m_pilka.getRadius() > m_height) {
-        std::cout << "MISS! KONIEC GRY\n";
+        std::cout << "MISS! KONIEC GRY. Wynik: " << m_score << "\n";
+        saveScore("wyniki.txt");
         m_isGameOver = true;
     }
 }
@@ -66,4 +65,29 @@ void Game::render(sf::RenderTarget& target) const {
     }
     m_paletka.draw(target);
     m_pilka.draw(target);
+}
+
+bool Game::saveState(const std::string& filename) const {
+    GameState state;
+    state.capture(m_paletka, m_pilka, m_bloki);
+    return state.saveToFile(filename);
+}
+
+bool Game::loadState(const std::string& filename) {
+    GameState state;
+    if (!state.loadFromFile(filename)) {
+        return false;
+    }
+    state.apply(m_paletka, m_pilka, m_bloki, { ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y });
+    m_isGameOver = false;
+    return true;
+}
+
+void Game::saveScore(const std::string& filename) const {
+    if (m_score <= 0) return;
+    std::ofstream file(filename, std::ios::app);
+    if (file.is_open()) {
+        file << m_score << "\n";
+        file.close();
+    }
 }
