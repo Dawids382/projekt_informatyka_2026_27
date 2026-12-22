@@ -9,6 +9,7 @@ private:
     static const std::array<sf::Color, 4> m_colorLUT;
 
 public:
+
     Stone(sf::Vector2f startPos, sf::Vector2f rozmiar, int L)
         : m_punktyZycia(L), m_jestZniszczony(false) {
         this->setPosition(startPos);
@@ -17,6 +18,7 @@ public:
         this->setOutlineColor(sf::Color(20, 20, 30));
         aktualizujKolor();
     }
+    int getHP() const { return m_punktyZycia; }
 
     void trafienie() {
         if (m_jestZniszczony) return;
