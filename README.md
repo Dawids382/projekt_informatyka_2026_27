@@ -3,7 +3,7 @@
 Autor:[Dawid Szmytkowski]
 Laboratorium informatyki 2026/27
 
-# Projekt - gra arkanoid stworzona na podstawie zagadnień z zajęć projektowych i z pomocą biblioteki graficznej SFML 3
+# Projekt - gra arkanoid stworzona na podstawie zagadnień z zajęć projektowych z pomocą biblioteki graficznej SFML 3
 
 ## Funkcjonalności
 - **Menu główne** z możliwością wyboru opcji (`Nowa gra`, `Wczytaj gre`, `Wyniki`, `Wyjscie`).
