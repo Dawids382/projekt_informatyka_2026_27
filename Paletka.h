@@ -14,6 +14,11 @@ public:
         shape.setPosition({x, y});
         shape.setFillColor(sf::Color::Cyan);
     }
+    void setPosition(sf::Vector2f pos) {
+        x = pos.x;
+        y = pos.y;
+        shape.setPosition({x, y});
+    }
 
     void moveLeft() { x -= vx; shape.setPosition({x, y}); }
     void moveRight() { x += vx; shape.setPosition({x, y}); }
